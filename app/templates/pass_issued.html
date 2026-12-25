@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block cardclass %}wide{% endblock %}
+{% block content %}
+<h1>Pass issued</h1>
+<p class="ok">Pass {{ issued.pid }} was created and signed.</p>
+
+<img class="qr" src="{{ qr_uri }}" alt="QR code for pass {{ issued.pid }}">
+
+<table>
+  <tr><th>Pass number</th><td>{{ issued.pid }}</td></tr>
+  <tr><th>Guest</th><td>{{ issued.name }}</td></tr>
+  <tr><th>Venue</th><td>{{ issued.venue }}</td></tr>
+  <tr><th>Valid from (UTC)</th><td>{{ issued.nbf }}</td></tr>
+  <tr><th>Expires (UTC)</th><td>{{ issued.exp }}</td></tr>
+</table>
+
+<a class="btn" download="GatePass-{{ issued.pid }}.png" href="{{ qr_uri }}">Download QR image</a>
+<p class="error">This QR code is shown only once. Download or print it now (Ctrl+P). If it is lost, revoke the pass and issue a new one.</p>
+
+<a class="btn secondary" href="{{ url_for('admin.pass_new') }}">Issue another pass</a>
+<a class="btn secondary" href="{{ url_for('auth.admin_passes') }}">Back to passes</a>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block cardclass %}wide{% endblock %}
+{% block content %}
+<h1>Pass {{ p.pass_id }} <span class="badge badge-{{ shown|lower }}">{{ shown }}</span></h1>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}<p class="{{ category }}">{{ message }}</p>{% endfor %}
+{% endwith %}
+
+<table>
+  <tr><th>Guest</th><td>{{ p.full_name }}</td></tr>
+  <tr><th>CNIC</th><td>*********{{ p.cnic_last4 }}</td></tr>
+  <tr><th>Resident / host</th><td>{{ p.resident_name }}</td></tr>
+  <tr><th>Venue</th><td>{{ p.venue }} ({{ p.venue_type }})</td></tr>
+  <tr><th>Purpose</th><td>{{ p.purpose }}</td></tr>
+  <tr><th>Valid from (UTC)</th><td>{{ p.valid_from }}</td></tr>
+  <tr><th>Expires (UTC)</th><td>{{ p.expires_at }}</td></tr>
+  <tr><th>Issued by</th><td>{{ p.issued_by }} at {{ p.created_at }}</td></tr>
+  {% if p.status == 'USED' %}
+  <tr><th>Used</th><td>{{ p.used_at }} UTC, verified by {{ p.used_by_name }}</td></tr>
+  {% endif %}
+  {% if p.status == 'REVOKED' %}
+  <tr><th>Revoked</th><td>{{ p.revoked_at }} UTC by {{ p.revoked_by_name }}<br>Reason: {{ reason }}</td></tr>
+  {% endif %}
+</table>
+
+{% if p.status == 'ISSUED' %}
+<h2>Revoke this pass</h2>
+<p class="muted small">A revoked pass is rejected at the gate straight away. This cannot be undone: issue a new pass instead.</p>
+<form method="post" action="{{ url_for('admin.pass_revoke', pass_id=p.pass_id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Reason <input name="reason" required maxlength="200"></label>
+  <button class="btn secondary" type="submit">Revoke pass</button>
+</form>
+{% endif %}
+
+<a class="btn secondary" href="{{ url_for('auth.admin_passes') }}">Back to passes</a>
+{% endblock %}

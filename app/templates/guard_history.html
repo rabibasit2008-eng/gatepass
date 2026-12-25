@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block cardclass %}wide{% endblock %}
+{% block content %}
+<h1>My scan history</h1>
+<p class="muted small">Your last 50 scans. Times are UTC. Guest details are not shown here.</p>
+
+<div class="tablewrap">
+<table>
+  <tr><th>Time (UTC)</th><th>Pass</th><th>Result</th><th>Reason</th></tr>
+  {% for s in scans %}
+  <tr><td>{{ s.scanned_at }}</td><td>{{ s.pass_id or "-" }}</td><td>{{ s.result }}</td><td>{{ s.reason }}</td></tr>
+  {% else %}
+  <tr><td colspan="4" class="muted">No scans yet.</td></tr>
+  {% endfor %}
+</table>
+</div>
+
+<a class="btn secondary" href="{{ url_for('auth.guard_dashboard') }}">Back</a>
+{% endblock %}

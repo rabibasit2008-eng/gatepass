@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block cardclass %}wide{% endblock %}
+{% block content %}
+<h1>Venues</h1>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}<p class="{{ category }}">{{ message }}</p>{% endfor %}
+{% endwith %}
+
+<table>
+  <tr><th>Name</th><th>Type</th><th>Created</th></tr>
+  {% for v in venues %}
+  <tr><td>{{ v.name }}</td><td>{{ v.type }}</td><td>{{ v.created_at }}</td></tr>
+  {% else %}
+  <tr><td colspan="3" class="muted">No venues yet.</td></tr>
+  {% endfor %}
+</table>
+
+{% if user.role == 'admin' %}
+<h2>Add a venue</h2>
+<form method="post" action="{{ url_for('admin.venue_create') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Name <input name="name" required maxlength="60"></label>
+  <label>Type
+    <select name="type" required>
+      <option value="hostel">Hostel</option>
+      <option value="event">Event</option>
+    </select>
+  </label>
+  <button class="btn" type="submit">Add venue</button>
+</form>
+{% else %}
+<p class="muted">Only administrators can add venues.</p>
+{% endif %}
+
+<a class="btn secondary" href="{{ url_for('auth.admin_dashboard') }}">Back</a>
+{% endblock %}

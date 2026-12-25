@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% macro tile(href, name, desc, icon) %}
+<a class="tile" href="{{ href }}">
+  <span class="tile-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{{ icon|safe }}</svg></span>
+  <h3>{{ name }}</h3>
+  <p>{{ desc }}</p>
+  <span class="tile-open">Open &rarr;</span>
+</a>
+{% endmacro %}
+{% block page %}
+<section class="banner">
+  <small>{{ today }}</small>
+  <h1>{{ greeting }}, {{ user.username }}</h1>
+  <p>{{ user.role|capitalize }}{% if hostel %} &middot; {{ hostel }}{% endif %}</p>
+</section>
+<main class="portal-main">
+  <h2>{{ title }}</h2>
+  {% if user.role != 'admin' and not hostel %}
+  <p class="warning">No hostel is allotted to your account yet. Ask the administrator.</p>
+  {% endif %}
+  <div class="tiles">
+  {% if user.role == 'guard' %}
+    {{ tile(url_for('guard.scan'), 'Scan pass', 'Verify a guest QR pass at your gate', '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>') }}
+    {{ tile(url_for('guard.gate'), 'My gate', 'The hostel gate allotted to you', '<path d="M3 21V9l9-6 9 6v12M9 21v-6h6v6"/>') }}
+    {{ tile(url_for('guard.history'), 'Scan history', 'Your last 50 scans', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>') }}
+  {% else %}
+    {% if user.role == 'admin' %}
+    {{ tile(url_for('auth.admin_users'), 'Manage users', 'Create managers and guards, allot hostels', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M17 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6 6 0 0 0-4-5.6"/>') }}
+    {{ tile(url_for('admin.venues'), 'Hostels', 'Add and view hostels and venues', '<path d="M3 21V9l9-6 9 6v12M9 21v-6h6v6"/>') }}
+    {% endif %}
+    {{ tile(url_for('admin.pass_new'), 'Issue pass', 'Create a signed one-time guest pass', '<path d="M12 5v14M5 12h14"/>') }}
+    {{ tile(url_for('auth.admin_passes'), 'Passes', 'Search, view and revoke passes', '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>') }}
+    {% if user.role == 'manager' %}
+    {{ tile(url_for('admin.venues'), 'My hostel', 'Your allotted hostel', '<path d="M3 21V9l9-6 9 6v12M9 21v-6h6v6"/>') }}
+    {% endif %}
+  {% endif %}
+  </div>
+</main>
+{% endblock %}

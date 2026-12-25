@@ -1,0 +1,56 @@
+{% extends "auth_layout.html" %}
+{% block auth_content %}
+<nav class="tabs">
+  <a class="tab" href="{{ url_for('auth.login') }}">Sign in</a>
+  <a class="tab active" href="{{ url_for('auth.signup') }}">Sign up</a>
+</nav>
+
+<h2>Create the administrator account</h2>
+<p class="muted">This is the first account. The administrator then creates managers and guards.</p>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+  <div class="alert alert-{{ 'ok' if category == 'ok' else 'error' }}">{{ message }}</div>
+  {% endfor %}
+{% endwith %}
+{% if not code_configured %}
+<div class="alert alert-error">Sign-up needs a setup code. Add GATEPASS_SETUP_CODE to the .env file and restart the server.</div>
+{% endif %}
+
+<form method="post" action="{{ url_for('auth.signup') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <label for="username">Username</label>
+  <input id="username" name="username" required minlength="3" maxlength="30" autofocus autocomplete="username" value="{{ username }}">
+
+  <label for="password">Password (at least 8 characters)</label>
+  <div class="pw-wrap">
+    <input id="password" name="password" type="password" required minlength="8" autocomplete="new-password">
+    <button type="button" class="pw-toggle" data-target="password" aria-label="Show password">Show</button>
+  </div>
+
+  <label for="confirm">Confirm password</label>
+  <div class="pw-wrap">
+    <input id="confirm" name="confirm" type="password" required minlength="8" autocomplete="new-password">
+    <button type="button" class="pw-toggle" data-target="confirm" aria-label="Show password">Show</button>
+  </div>
+
+  <label for="setup_code">Setup code</label>
+  <input id="setup_code" name="setup_code" type="password" required autocomplete="off" placeholder="From the .env file">
+
+  {% if captcha_uri %}
+  <label for="captcha">Human check</label>
+  <div class="captcha-row">
+    <img class="captcha-img" src="{{ captcha_uri }}" alt="Picture of five characters to type" width="220" height="76">
+    <a class="captcha-new" href="{{ url_for('auth.signup') }}">New picture</a>
+  </div>
+  <input id="captcha" name="captcha" required maxlength="12" autocomplete="off" autocapitalize="characters"
+         spellcheck="false" placeholder="Type the characters you see">
+  {% endif %}
+
+  <button class="btn-primary" type="submit">Create administrator</button>
+</form>
+
+<p class="foot muted small">After this, sign-up is closed and only the administrator can create accounts.</p>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='login.js') }}"></script>{% endblock %}

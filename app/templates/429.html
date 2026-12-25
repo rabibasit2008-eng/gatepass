@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Too many requests</h1>
+<p class="error">You are sending requests too quickly. Please wait a minute and try again.</p>
+<a class="btn secondary" href="{{ url_for('home') }}">Back to start</a>
+{% endblock %}

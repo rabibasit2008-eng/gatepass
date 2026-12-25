@@ -1,0 +1,47 @@
+{% extends "auth_layout.html" %}
+{% block auth_content %}
+<nav class="tabs">
+  <a class="tab active" href="{{ url_for('auth.login') }}">Sign in</a>
+  {% if signup_open %}<a class="tab" href="{{ url_for('auth.signup') }}">Sign up</a>{% endif %}
+</nav>
+
+<h2>Welcome back</h2>
+<p class="muted">Sign in with your GatePass account.</p>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+  <div class="alert alert-{{ 'ok' if category == 'ok' else 'error' }}">{{ message }}</div>
+  {% endfor %}
+{% endwith %}
+{% if signup_open %}
+<div class="alert alert-info">No administrator exists yet. Choose Sign up to create the first administrator account.</div>
+{% endif %}
+
+<form method="post" action="{{ url_for('auth.login') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <label for="username">Username</label>
+  <input id="username" name="username" required maxlength="30" autofocus autocomplete="username" value="{{ username }}">
+
+  <label for="password">Password</label>
+  <div class="pw-wrap">
+    <input id="password" name="password" type="password" required autocomplete="current-password">
+    <button type="button" class="pw-toggle" data-target="password" aria-label="Show password">Show</button>
+  </div>
+
+  {% if captcha_uri %}
+  <label for="captcha">Human check</label>
+  <div class="captcha-row">
+    <img class="captcha-img" src="{{ captcha_uri }}" alt="Picture of five characters to type" width="220" height="76">
+    <a class="captcha-new" href="{{ url_for('auth.login') }}">New picture</a>
+  </div>
+  <input id="captcha" name="captcha" required maxlength="12" autocomplete="off" autocapitalize="characters"
+         spellcheck="false" placeholder="Type the characters you see">
+  {% endif %}
+
+  <button class="btn-primary" type="submit">Sign in</button>
+</form>
+
+<p class="foot muted small">Accounts are created by your administrator.</p>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='login.js') }}"></script>{% endblock %}

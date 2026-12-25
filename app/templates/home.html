@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>GatePass</h1>
+<p class="muted">Secure one-time QR guest passes</p>
+<a class="btn" href="{{ url_for('auth.admin_login') }}">Administration Portal</a>
+<a class="btn secondary" href="{{ url_for('auth.guard_login') }}">Guard Portal</a>
+{% endblock %}

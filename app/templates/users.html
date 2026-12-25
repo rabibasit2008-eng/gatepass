@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block cardclass %}wide{% endblock %}
+{% block content %}
+<h1>User management</h1>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}<p class="{{ category }}">{{ message }}</p>{% endfor %}
+{% endwith %}
+
+<h2>Create a manager or guard</h2>
+<form method="post" action="{{ url_for('admin.user_create') }}" class="filters" autocomplete="off">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Username <input name="username" required maxlength="30"></label>
+  <label>Password (min 8) <input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+  <label>Role
+    <select name="role" required><option value="manager">Manager</option><option value="guard">Guard</option></select></label>
+  <label>Hostel
+    <select name="venue_id" required>
+      {% for v in venues %}<option value="{{ v.id }}">{{ v.name }} ({{ v.type }})</option>{% endfor %}
+    </select></label>
+  <button class="btn inline" type="submit" {% if not venues %}disabled{% endif %}>Create</button>
+</form>
+{% if not venues %}<p class="muted small">Add a hostel under Hostels first.</p>{% endif %}
+
+<div class="tablewrap">
+<table>
+  <tr><th>ID</th><th>Username</th><th>Role</th><th>Hostel</th><th>Active</th><th>Failed</th><th>Actions</th></tr>
+  {% for u in users %}
+  <tr>
+    <td>{{ u.id }}</td><td>{{ u.username }}</td><td>{{ u.role }}</td>
+    <td>
+      {% if u.role == 'admin' %}<span class="muted">all</span>
+      {% else %}
+      <form method="post" action="{{ url_for('admin.user_assign', uid=u.id) }}" class="rowform">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <select name="venue_id">
+          {% if not u.venue_id %}<option value="">- none -</option>{% endif %}
+          {% for v in venues %}<option value="{{ v.id }}" {% if v.id == u.venue_id %}selected{% endif %}>{{ v.name }}</option>{% endfor %}
+        </select>
+        <button class="btn inline small-btn" type="submit">Save</button>
+      </form>
+      {% endif %}
+    </td>
+    <td>{{ "yes" if u.is_active else "no" }}</td><td>{{ u.failed_attempts }}</td>
+    <td>
+      {% if u.role != 'admin' %}
+      <form method="post" action="{{ url_for('admin.user_toggle', uid=u.id) }}" class="rowform">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn inline small-btn secondary" type="submit">{{ "Disable" if u.is_active else "Enable" }}</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+<a class="btn secondary" href="{{ url_for('auth.admin_dashboard') }}">Back</a>
+{% endblock %}

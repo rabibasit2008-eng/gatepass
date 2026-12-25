@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block cardclass %}wide{% endblock %}
+{% block content %}
+<h1>Scan a pass</h1>
+<p class="muted">Gate: <strong>{{ gate.name }}</strong> &middot; <a href="{{ url_for('guard.gate') }}">my gate</a></p>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}<p class="{{ category }}">{{ message }}</p>{% endfor %}
+{% endwith %}
+
+<form id="scan-form" method="post" action="{{ url_for('guard.scan') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" id="payload" name="payload" value="">
+</form>
+
+<button id="start-camera" class="btn" type="button">Start camera</button>
+<p id="camera-status" class="muted small"></p>
+<div id="reader" class="reader"></div>
+
+<h2>No camera? Paste the QR text</h2>
+<form method="post" action="{{ url_for('guard.scan') }}" autocomplete="off">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>QR text
+    <textarea name="payload" rows="4" maxlength="4000" required></textarea></label>
+  <button class="btn secondary" type="submit">Verify pasted text</button>
+</form>
+
+<a class="btn secondary" href="{{ url_for('auth.guard_dashboard') }}">Back</a>
+
+<script src="{{ url_for('static', filename='html5-qrcode.min.js') }}"></script>
+<script src="{{ url_for('static', filename='scan.js') }}"></script>
+{% endblock %}

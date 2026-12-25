@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block cardclass %}wide{% endblock %}
+{% block content %}
+<h1>Passes</h1>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}<p class="{{ category }}">{{ message }}</p>{% endfor %}
+{% endwith %}
+
+<a class="btn" href="{{ url_for('admin.pass_new') }}">New guest pass</a>
+
+<form method="get" class="filters">
+  <label>Search pass number or guest name
+    <input name="q" maxlength="60" value="{{ q }}"></label>
+  <label>Status
+    <select name="status">
+      {% for f in filters %}
+      <option value="{{ f }}" {% if f == status_filter %}selected{% endif %}>{{ f|capitalize }}</option>
+      {% endfor %}
+    </select></label>
+  <button class="btn inline" type="submit">Search</button>
+</form>
+{% if user.role != 'admin' %}
+<p class="muted small">You see the passes you issued. Administrators see all passes.</p>
+{% endif %}
+
+<div class="tablewrap">
+<table>
+  <tr><th>Pass</th><th>Guest</th><th>CNIC</th><th>Venue</th><th>Valid from (UTC)</th><th>Expires (UTC)</th><th>Status</th><th>By</th></tr>
+  {% for p in passes %}
+  <tr>
+    <td><a href="{{ url_for('admin.pass_detail', pass_id=p.pass_id) }}">{{ p.pass_id }}</a></td>
+    <td>{{ p.full_name }}</td><td>*********{{ p.cnic_last4 }}</td>
+    <td>{{ p.venue }}</td><td>{{ p.valid_from }}</td><td>{{ p.expires_at }}</td>
+    <td><span class="badge badge-{{ p.shown|lower }}" title="Stored status: {{ p.status }}">{{ p.shown }}</span></td>
+    <td>{{ p.issued_by }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="8" class="muted">No passes found.</td></tr>
+  {% endfor %}
+</table>
+</div>
+
+<a class="btn secondary" href="{{ url_for('auth.admin_dashboard') }}">Back</a>
+{% endblock %}

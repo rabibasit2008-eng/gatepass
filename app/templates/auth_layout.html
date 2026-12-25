@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title or "GatePass" }} | GatePass</title>
+  <link rel="icon" href="{{ url_for('static', filename='logo.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-body">
+<div class="auth">
+  <aside class="auth-brand">
+    <div class="brand-top">
+      <img src="{{ url_for('static', filename='logo-light.svg') }}" alt="" width="44" height="44">
+      <span class="brand-name">GatePass</span>
+    </div>
+    <div class="brand-main">
+      <h1>Secure entry,<br>one pass at a time.</h1>
+      <p>Digitally signed, one-time QR passes for hostels and events.</p>
+      <ul class="brand-points">
+        <li>Signed QR passes that cannot be forged</li>
+        <li>Each pass works only once</li>
+        <li>Every action is recorded in an audit log</li>
+      </ul>
+    </div>
+    <div class="brand-foot">CS-353 Information Security &middot; NUST SEECS</div>
+  </aside>
+  <main class="auth-panel">
+    <div class="auth-box">
+      {% block auth_content %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

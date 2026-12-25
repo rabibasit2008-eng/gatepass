@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>My gate</h1>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}<p class="{{ category }}">{{ message }}</p>{% endfor %}
+{% endwith %}
+
+{% if current %}
+<p>Your allotted gate: <strong>{{ current.name }}</strong> ({{ current.type }})</p>
+<form method="post" action="{{ url_for('guard.gate') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="venue_id" value="{{ current.id }}">
+  <button class="btn" type="submit">Start scanning</button>
+</form>
+<p class="muted small">Passes for other hostels are refused at this gate. Only the administrator can change your gate.</p>
+{% else %}
+<p class="warning">No gate is allotted to your account yet. Ask the administrator.</p>
+{% endif %}
+
+<a class="btn secondary" href="{{ url_for('auth.guard_dashboard') }}">Back</a>
+{% endblock %}

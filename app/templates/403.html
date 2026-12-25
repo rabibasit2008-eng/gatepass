@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Access denied</h1>
+<p class="error">You do not have permission to view this page. This attempt has been recorded.</p>
+<a class="btn secondary" href="{{ url_for('home') }}">Back to start</a>
+{% endblock %}

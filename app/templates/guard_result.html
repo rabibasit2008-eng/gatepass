@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block cardclass %}wide{% endblock %}
+{% block content %}
+<div class="result result-{{ result.level }}">
+  <h2>{% if result.level == 'green' %}VALID{% elif result.level == 'yellow' %}MANUAL REVIEW{% else %}DO NOT ADMIT{% endif %}</h2>
+  <p>{{ result.message }}</p>
+  <p class="small">Code: {{ result.code }}</p>
+</div>
+
+{% if result.warning %}<p class="warning">{{ result.warning }}</p>{% endif %}
+
+{% if result.ok %}
+<table>
+  <tr><th>Guest name</th><td><strong>{{ result.details.name }}</strong></td></tr>
+  <tr><th>CNIC</th><td><strong>{{ result.details.cnic }}</strong></td></tr>
+  <tr><th>Resident / host</th><td>{{ result.details.resident_name }}</td></tr>
+  <tr><th>Purpose</th><td>{{ result.details.purpose }}</td></tr>
+  <tr><th>Venue</th><td>{{ result.details.venue }}</td></tr>
+  <tr><th>Valid from (UTC)</th><td>{{ result.details.valid_from }}</td></tr>
+  <tr><th>Expires (UTC)</th><td>{{ result.details.expires_at }}</td></tr>
+  <tr><th>Pass number</th><td>{{ result.details.pass_id }}</td></tr>
+  <tr><th>Issued by</th><td>{{ result.details.issued_by }}</td></tr>
+</table>
+
+<p class="muted small">Compare these details with the visitor's ID card, then choose. Confirming uses up the pass.</p>
+
+<form method="post" action="{{ url_for('guard.confirm') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="pass_id" value="{{ result.details.pass_id }}">
+  <button class="btn" type="submit">Confirm entry (details match the ID)</button>
+</form>
+<form method="post" action="{{ url_for('guard.decline') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="pass_id" value="{{ result.details.pass_id }}">
+  <button class="btn secondary" type="submit">Do not admit (details do not match)</button>
+</form>
+{% elif result.details %}
+  {% if result.code == 'WRONG_VENUE' %}<p>This pass is for: <strong>{{ result.details.venue }}</strong>. You are at: <strong>{{ gate.name }}</strong>.</p>{% endif %}
+  {% if result.details.when %}<p class="small">Time (UTC): {{ result.details.when }}</p>{% endif %}
+  {% if result.details.valid_from %}<p class="small">Valid from (UTC): {{ result.details.valid_from }}</p>{% endif %}
+  {% if result.details.expires_at %}<p class="small">Expired at (UTC): {{ result.details.expires_at }}</p>{% endif %}
+{% endif %}
+
+<a class="btn secondary" href="{{ url_for('guard.scan') }}">Scan next pass</a>
+<a class="btn secondary" href="{{ url_for('guard.gate') }}">My gate</a>
+{% endblock %}

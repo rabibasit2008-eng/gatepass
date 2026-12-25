@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title or "GatePass" }} | GatePass</title>
+  <link rel="icon" href="{{ url_for('static', filename='logo.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="portal">
+<header class="topbar">
+  <a class="brand" href="{{ url_for('home') }}">
+    <img src="{{ url_for('static', filename='logo-light.svg') }}" alt="" width="30" height="30">
+    <span>GatePass</span>
+  </a>
+  {% if user is defined and user %}
+  <details class="usermenu">
+    <summary>
+      <span class="who"><b>{{ user.username }}</b><i>{{ user.role|capitalize }}</i></span>
+      <span class="avatar">{{ user.username[:2]|upper }}</span>
+    </summary>
+    <form method="post" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit">Log out</button>
+    </form>
+  </details>
+  {% endif %}
+</header>
+{% block page %}
+<main class="card {% block cardclass %}{% endblock %}">
+  {% block content %}{% endblock %}
+</main>
+{% endblock %}
+</body>
+</html>
